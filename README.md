@@ -1,7 +1,3 @@
-# clippackage
-
-不装 Nuendo，也能把一组声音打成能直接拖进 Nuendo 的剪辑包（`.clippackage`）。
-
 ## 为什么做这个
 
 灵感来自 VenusWorkstation 的 VenusContainer Pack（`.vcp`）：把一组声音连同它们的编排
