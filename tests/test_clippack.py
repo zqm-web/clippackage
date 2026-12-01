@@ -57,8 +57,11 @@ def main(tool):
         for (_, audio), frames in zip(listed[:2], [48000, 24000]):
             assert struct.unpack_from("<HHIIHH", audio, 20) == (1, 2, 48000, 288000, 6, 24)
             assert struct.unpack_from("<I", audio, 40)[0] == frames * 6
-        # The preview is a WAVE mix that ends with the later of the two sounds.
-        preview = listed[2][1]
+        # The preview is an Ogg stream unless a WAVE mix is asked for; the mix ends with the longer sound.
+        assert listed[2][1][:4] == b"OggS"
+        plain = temp / "plain.clippackage"
+        subprocess.run([tool, "-o", str(plain), "--wav-preview", str(low), "--at", "0.25", str(high)], check=True)
+        preview = members(plain.read_bytes())[2][1]
         assert preview[:4] == b"RIFF" and struct.unpack_from("<I", preview, 40)[0] == 48000 * 6
         root = ElementTree.fromstring(listed[3][1])
         events = [e for e in root.iter("obj") if e.get("class") == "MAudioEvent"]

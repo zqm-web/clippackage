@@ -47,10 +47,11 @@ with the same name and the same audio share one member.
 
 ## Mix preview
 
-`AudioPreview/audiopreview.ogg` holds a 24-bit stereo WAVE mix of all layers at
-their positions, scaled down when the sum would clip. Packages exported by
-Nuendo hold Ogg Vorbis under this name. Nuendo imports a package with a WAVE
-preview, but its own media browser does not audition it.
+`AudioPreview/audiopreview.ogg` holds a stereo mix of all layers at their
+positions, scaled down when the sum would clip. By default it is Ogg Vorbis,
+as in packages exported by Nuendo. It can be written as 24-bit WAVE under the
+same member name instead; Nuendo imports such a package, but its own media
+browser does not audition it.
 
 ## Layout
 

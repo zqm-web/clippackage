@@ -8,15 +8,18 @@
 namespace {
 
 const char kUsage[] =
-    "usage: clippack -o <out.clippackage> [--title <text>] [--at <seconds>] <sound> ...\n"
+    "usage: clippack -o <out.clippackage> [--title <text>] [--wav-preview]\n"
+    "                [--at <seconds>] <sound> ...\n"
     "  Each sound (WAV, FLAC or MP3) becomes one track named after its file.\n"
     "  --at places the next sound that many seconds into the package; sounds\n"
-    "  without it start at 0.\n";
+    "  without it start at 0.\n"
+    "  --wav-preview stores the mix preview as WAVE instead of Ogg Vorbis.\n";
 
 int Run(const std::vector<std::filesystem::path> &args) {
     std::filesystem::path destination;
     std::string title;
     std::vector<clippackage::Source> sources;
+    clippackage::Options options;
     double start = 0;
     for (size_t i = 0; i < args.size(); ++i) {
         const std::string option = args[i].u8string();
@@ -25,6 +28,8 @@ int Run(const std::vector<std::filesystem::path> &args) {
             destination = args[++i];
         } else if (option == "--title" && hasValue) {
             title = args[++i].u8string();
+        } else if (option == "--wav-preview") {
+            options.preview = clippackage::Preview::Wave;
         } else if (option == "--at" && hasValue) {
             char *end = nullptr;
             const std::string value = args[++i].u8string();
@@ -47,7 +52,7 @@ int Run(const std::vector<std::filesystem::path> &args) {
     }
     if (title.empty())
         title = destination.stem().u8string();
-    const auto outcome = clippackage::WriteFromFiles(destination, title, sources);
+    const auto outcome = clippackage::WriteFromFiles(destination, title, sources, options);
     if (!outcome) {
         std::cerr << "clippack: " << clippackage::Describe(outcome.result);
         if (!outcome.detail.empty())

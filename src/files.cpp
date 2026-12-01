@@ -57,7 +57,7 @@ std::vector<float> Decode(const fs::path &file, uint32_t rate, const std::functi
 } // namespace
 
 Outcome WriteFromFiles(const fs::path &destination, const std::string &title, const std::vector<Source> &sources,
-                       const std::function<bool()> &cancelled) {
+                       const Options &options, const std::function<bool()> &cancelled) {
     if (sources.empty())
         return {Result::NoLayers, {}};
     if (sources.size() > MaxLayers)
@@ -79,7 +79,7 @@ Outcome WriteFromFiles(const fs::path &destination, const std::string &title, co
             return {Result::ReadFailed, source.name};
         layers.push_back({source.name, source.start, std::move(stereo)});
     }
-    return Write(destination, title, rate, layers, cancelled);
+    return Write(destination, title, rate, layers, options, cancelled);
 }
 
 } // namespace clippackage

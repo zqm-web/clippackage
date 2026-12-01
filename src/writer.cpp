@@ -1,5 +1,7 @@
 #include "clippackage/clippackage.h"
 
+#include "preview.h"
+
 #include <algorithm>
 #include <cmath>
 #include <cstdio>
@@ -261,13 +263,14 @@ const char *Describe(Result result) {
     case Result::InvalidLayer: return "sound is empty or starts at an invalid position";
     case Result::TooLong: return "package is too long";
     case Result::ReadFailed: return "cannot read sound file";
+    case Result::EncodeFailed: return "cannot encode the mix preview";
     case Result::WriteFailed: return "cannot write the package";
     }
     return "unknown result";
 }
 
 Outcome Write(const fs::path &destination, const std::string &title, uint32_t rate,
-              const std::vector<Layer> &layers, const std::function<bool()> &cancelled) {
+              const std::vector<Layer> &layers, const Options &options, const std::function<bool()> &cancelled) {
     if (layers.empty())
         return {Result::NoLayers, {}};
     if (layers.size() > MaxLayers)
@@ -324,8 +327,12 @@ Outcome Write(const fs::path &destination, const std::string &title, uint32_t ra
         for (float &sample : mix)
             sample /= peak;
 
-    // The mix preview keeps the member name Nuendo uses and holds WAVE audio.
-    const std::string preview = EncodeWave(mix, rate);
+    // The mix preview keeps the member name Nuendo uses in either encoding.
+    std::string preview;
+    if (options.preview == Preview::Wave)
+        preview = EncodeWave(mix, rate);
+    else if (!EncodeVorbis(mix, rate, cancelled, preview))
+        return {Cancelled(cancelled) ? Result::Cancelled : Result::EncodeFailed, {}};
     const std::string xml = LayoutXml(title, rate, totalFrames, layers, startFrames, memberOf, members);
 
     fs::path partial = destination;
